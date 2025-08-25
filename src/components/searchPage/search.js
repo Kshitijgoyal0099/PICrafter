@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useContext } from "react";
 import "./search.css";
 import imgLogo from "../../assets/LogoPICrafter.png";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -8,6 +8,8 @@ import ParticlesBackground from "../shared/particlesBackground";
 import ParticlesBackgroundDark from "../shared/particlesBackgroundDark";
 import NoResults from "./noResult";
 import Masonry from "react-masonry-css";
+import { ThemeContext } from "../../context/ThemeContext";
+import Pagination from "./Pagination";
 
 function Search() {
   const breakPointColumnsObject = {
@@ -23,16 +25,12 @@ function Search() {
   const navigate = useNavigate();
   const query = new URLSearchParams(location.search).get("q");
 
+  const { darkMode, toggleDarkMode } = useContext(ThemeContext);
   const [inputvalue, setInputValue] = useState(query || "");
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [darkMode, setDarkMode] = useState(false);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-
-  useEffect(() => {
-    document.body.classList.toggle("dark-mode", darkMode);
-  }, [darkMode]);
 
   useEffect(() => {
     if (query) {
@@ -43,7 +41,7 @@ function Search() {
             query: query,
             per_page: 20,
             page: page,
-            client_id: "rgIMadbOPmfuXVHtFXM8T8Uj5pBg5cA_SUDeUuDi-0U",
+            client_id: process.env.REACT_APP_UNSPLASH_API_KEY,
           },
         })
         .then((res) => {
@@ -62,45 +60,6 @@ function Search() {
     if (inputvalue.trim() !== "") {
       navigate(`/search?q=${inputvalue}`);
     }
-  };
-
-  const renderPageNumbers = () => {
-    const pages = [];
-    if (page > 2)
-      pages.push(
-        <span key={1} className="pageNumber" onClick={() => setPage(1)}>
-          1
-        </span>
-      );
-    if (page > 3) pages.push(<span key="dots1">...</span>);
-    for (
-      let i = Math.max(1, page - 1);
-      i <= Math.min(totalPages, page + 1);
-      i++
-    ) {
-      pages.push(
-        <span
-          key={i}
-          onClick={() => setPage(i)}
-          className={`pageNum ${page === i ? "activePage" : ""}`}
-        >
-          {i}
-        </span>
-      );
-    }
-
-    if (page < totalPages - 2) pages.push(<span key="dots2">...</span>);
-    if (page < totalPages - 1)
-      pages.push(
-        <span
-          key={totalPages}
-          className="pageNum"
-          onClick={() => setPage(totalPages)}
-        >
-          {totalPages}
-        </span>
-      );
-    return pages;
   };
 
   return (
@@ -124,7 +83,7 @@ function Search() {
           </form>
           <button
             className="darkToggle"
-            onClick={() => setDarkMode((prev) => !prev)}
+            onClick={toggleDarkMode}
           >
             {darkMode ? "Light Mode" : "Dark Mode"}
           </button>
@@ -146,23 +105,11 @@ function Search() {
                 ))}
               </Masonry>
             </div>
-            <div className="imagePageToggle">
-              <button
-                onClick={() => setPage((prev) => Math.max(prev - 1, 1))}
-                disabled={page === 1}
-              >
-                ← Prev
-              </button>
-              <div className="pageNumbers">{renderPageNumbers()}</div>
-              <button
-                onClick={() =>
-                  setPage((prev) => Math.min(prev + 1, totalPages))
-                }
-                disabled={page === totalPages}
-              >
-                Next →
-              </button>
-            </div>
+            <Pagination
+              currentPage={page}
+              totalPages={totalPages}
+              onPageChange={setPage}
+            />
           </>
         ) : (
           // <h2 className="noResultsText">Loading or No Results Found</h2>

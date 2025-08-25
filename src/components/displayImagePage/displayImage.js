@@ -1,17 +1,14 @@
-import { useEffect, useState } from "react";
+import { useContext } from "react";
 import "./displayImage.css";
-import Header from "../shared/header";
 import { useParams } from "react-router-dom";
 import ParticlesBackground from "../shared/particlesBackground";
 import ParticlesBackgroundDark from "../shared/particlesBackgroundDark";
 import { FiSun, FiMoon, FiHeart } from "react-icons/fi";
+import { ThemeContext } from "../../context/ThemeContext";
 
 function DisplayImage() {
   const { id } = useParams();
-  const [darkMode, setDarkMode] = useState(false);
-  useEffect(() => {
-    document.body.setAttribute("data-theme", darkMode ? "dark" : "light");
-  }, [darkMode]);
+  const { darkMode, toggleDarkMode } = useContext(ThemeContext);
 
   const imageData = JSON.parse(localStorage.getItem(`image-${id}`));
 
@@ -25,9 +22,8 @@ function DisplayImage() {
   };
   return (
     <div className="displayImagePage">
-      <Header />
       {darkMode ? <ParticlesBackgroundDark /> : <ParticlesBackground />}
-      <button className="modeToggleBtn" onClick={() => setDarkMode(!darkMode)}>
+      <button className="modeToggleBtn" onClick={toggleDarkMode}>
         {darkMode ? <FiSun size={20} /> : <FiMoon size={20} />}
       </button>
 

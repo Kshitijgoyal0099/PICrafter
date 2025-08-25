@@ -1,7 +1,7 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useContext } from "react";
 import { fabric } from "fabric";
 import { useParams } from "react-router-dom";
-import Header from "../shared/header";
+import { ThemeContext } from "../../context/ThemeContext";
 import ParticlesBackground from "../shared/particlesBackground";
 import ParticlesBackgroundDark from "../shared/particlesBackgroundDark";
 import {
@@ -18,17 +18,11 @@ export default function EditImage() {
   const canvasRef = useRef(null);
   const fabricRef = useRef(null);
   const { id } = useParams();
-  const [darkMode, setDarkMode] = useState(false);
+  const { darkMode, toggleDarkMode } = useContext(ThemeContext);
 
   const imageData = JSON.parse(localStorage.getItem(`image-${id}`));
   const imageUrl = imageData?.urls?.full;
   console.log("Image URL:", imageUrl);
-  useEffect(() => {
-    document.documentElement.setAttribute(
-      "data-theme",
-      darkMode ? "dark" : "light"
-    );
-  }, [darkMode]);
 
   useEffect(() => {
     if (!imageUrl) return;
@@ -134,12 +128,11 @@ export default function EditImage() {
 
   return (
     <>
-      <Header />
       <div className="editImagePage">
         {darkMode ? <ParticlesBackgroundDark /> : <ParticlesBackground />}
 
         <div className="editControls">
-          <button onClick={() => setDarkMode(!darkMode)} title="Toggle Mode">
+          <button onClick={toggleDarkMode} title="Toggle Mode">
             {darkMode ? <FaSun /> : <FaMoon />}
           </button>
           <button onClick={addText} title="Add Text">

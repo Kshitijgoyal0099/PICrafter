@@ -1,14 +1,12 @@
 // components/About.js
 import React from "react";
 import "./about.css";
-import Header from "../shared/header"; // Adjust the path as necessary
 import ParticlesBackground from "../shared/particlesBackground";
 
 
 const About = () => {
   return (
     <>
-      <Header active="home" />
       <ParticlesBackground />
 
       <div className="about-container">

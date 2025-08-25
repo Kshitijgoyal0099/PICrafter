@@ -1,13 +1,11 @@
 // components/Contact.js
 import React from "react";
 import "./contact.css";
-import Header from "../shared/header"; // Adjust the path as necessary
 import ParticlesBackground from "../shared/particlesBackground";
 
 const Contact = () => {
   return (
     <>
-      <Header active="home" />
       <ParticlesBackground />
 
       <div className="contact-container">

@@ -1,30 +1,33 @@
 import "./home.css";
 import imgLogo from "../../assets/LogoPICrafter.png";
 import { useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
-import Header from "../shared/header";
+import { useState, useContext } from "react";
 import ParticlesBackground from "../shared/particlesBackground";
 import ParticlesBackgroundDark from "../shared/particlesBackgroundDark";
 import { FiSun, FiMoon } from "react-icons/fi";
+import { ThemeContext } from "../../context/ThemeContext";
 
 function Home() {
   const [searchQuery, setSearchQuery] = useState("");
   const navigate = useNavigate();
-  const [darkMode, setDarkMode] = useState(false);
-  useEffect(() => {
-    document.body.setAttribute("data-theme", darkMode ? "dark" : "light");
-  }, [darkMode]);
+  const { darkMode, toggleDarkMode } = useContext(ThemeContext);
+
   const handleSearch = () => {
     if (searchQuery.trim() !== "") {
       navigate(`/search?q=${searchQuery}`);
     }
   };
 
+  const handleKeyDown = (event) => {
+    if (event.key === "Enter") {
+      handleSearch();
+    }
+  };
+
   return (
     <div className="homePage">
-      <Header />
             {darkMode ? <ParticlesBackgroundDark /> : <ParticlesBackground />}
-            <button className="modeToggleBtn" onClick={() => setDarkMode(!darkMode)}>
+            <button className="modeToggleBtn" onClick={toggleDarkMode}>
               {darkMode ? <FiSun size={20} /> : <FiMoon size={20} />}
             </button>
       
@@ -47,6 +50,7 @@ function Home() {
               className="searchInput"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={handleKeyDown}
             />
             <button className="searchButton" onClick={handleSearch}>
               Search
